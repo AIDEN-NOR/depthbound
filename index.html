@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DEPTHBOUND — Тайны глубин</title>
+<meta name="description" content="DEPTHBOUND — процедурная 2D-песочница с выживанием, исследованием, строительством и RPG. AIDEN GAMES.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231a0f2e'/%3E%3Cpath d='M8 1l5 5-5 9-5-9z' fill='%238ab4ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">
+  <div id="bars">
+    <div class="bar hp"><i id="hpFill"></i><span id="hpTxt"></span></div>
+    <div class="bar mp"><i id="mpFill"></i><span id="mpTxt"></span></div>
+    <div class="bar xp"><i id="xpFill"></i><span id="lvlTxt"></span></div>
+  </div>
+  <div id="topright">
+    <canvas id="minimap" width="160" height="110"></canvas>
+    <div id="info"></div>
+  </div>
+  <div id="hotbar"></div>
+  <div id="bossbar" class="hidden"><div id="bossname"></div><div class="bar boss"><i id="bossFill"></i></div></div>
+  <div id="toasts"></div>
+  <div id="banner"></div>
+</div>
+<div id="panels"></div>
+<div id="screens"></div>
+<div id="held"></div>
+<div id="tip" class="hidden"></div>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/player.js"></script>
+<script src="js/render.js"></script>
+<script src="js/save.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
