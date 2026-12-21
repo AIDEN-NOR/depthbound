@@ -235,17 +235,32 @@ class World {
     for (let yy = y - 1; yy <= y + 5; yy++) for (let xx = x - 1; xx <= x + 7; xx++) { const edge = yy === y - 1 || yy === y + 5 || xx === x - 1 || xx === x + 7; this.fg[yy * W + xx] = edge ? B.BRICK : 0; this.bg[yy * W + xx] = 4; }
     this.fg[(y + 1) * W + x + 3] = B.TORCH; this.placeChest(x + 5, y + 4, rng); if (rng() < 0.5) this.fg[(y + 4) * W + x + 1] = B.TABLE;
   }
-  /* поток воды: простая клеточная модель */
+  /* поток воды и лавы + реакция вода + лава -> обсидиан */
   stepWater(x0, y0, x1, y1, n) {
     const W = this.w;
     for (let i = 0; i < n; i++) {
       const x = rndi(Math.max(1, x0), Math.min(W - 2, x1)), y = rndi(Math.max(1, y0), Math.min(this.h - 3, y1));
-      if (this.fg[y * W + x] !== B.WATER) continue;
+      const cur = this.fg[y * W + x];
+      if (cur !== B.WATER && cur !== B.LAVA) continue;
+      if (cur === B.LAVA && Math.random() < 0.65) continue; // лава течёт медленнее
+      const opp = cur === B.WATER ? B.LAVA : B.WATER;
+      const nb = [[0, 1], [0, -1], [-1, 0], [1, 0]];
+      let reacted = false;
+      for (const [dx, dy] of nb) {
+        if (this.fg[(y + dy) * W + (x + dx)] === opp) {
+          this.set(x + dx, y + dy, B.OBSIDIAN);
+          this.set(x, y, 0);
+          if (typeof Effects !== 'undefined') Effects.spawn(x + 0.5, y + 0.5, rnd(-1, 1), -3, 0.5, '#d8e4f0', 2.5, -6, false);
+          reacted = true;
+          break;
+        }
+      }
+      if (reacted) continue;
       const below = this.fg[(y + 1) * W + x];
-      if (below === 0 || below === B.TORCH || below === B.TUFT || below === B.FLOWER) { this.set(x, y + 1, B.WATER); this.set(x, y, 0); continue; }
-      if (below === B.WATER) continue;
+      if (below === 0 || below === B.TORCH || below === B.TUFT || below === B.FLOWER) { this.set(x, y + 1, cur); this.set(x, y, 0); continue; }
+      if (below === cur) continue;
       const d = Math.random() < 0.5 ? -1 : 1, side = this.fg[y * W + x + d];
-      if ((side === 0 || side === B.TUFT) && this.fg[(y + 1) * W + x + d] !== 0) { this.set(x + d, y, B.WATER); this.set(x, y, 0); }
+      if ((side === 0 || side === B.TUFT) && this.fg[(y + 1) * W + x + d] !== 0) { this.set(x + d, y, cur); this.set(x, y, 0); }
     }
   }
 }

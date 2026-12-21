@@ -115,6 +115,8 @@ function hurtEnemy(e, dmg, kx, ky) {
 function killEnemy(e) {
   e.dead = true; const d = e.def; burst(e.x, e.y + e.h / 2, d.boss ? '#fff' : '#d44', d.boss ? 60 : 14, d.boss ? 14 : 7);
   gainXP(d.xp);
+  const coinDrop = Math.max(2, Math.round(d.xp * (d.boss ? 0.6 : 0.45)));
+  if (G.player) { G.player.coins = (G.player.coins || 0) + coinDrop; floatText(e.x, e.y - 0.7, '+' + coinDrop + ' 🪙', '#ffd36a'); }
   d.drops.forEach(r => { if (Math.random() < r[3]) dropItem(e.x, e.y + e.h / 2, r[0], rndi(r[1], r[2])); });
   if (d.boss) {
     shake(1); Snd.sfx('boom'); G.boss = null; G.bossBanner = { t: 4, txt: d.n + ' повержен!' };

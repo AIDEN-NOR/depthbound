@@ -43,7 +43,7 @@ function startGame(world, player, meta, data) {
   Object.assign(G, { world, player, meta, mode: meta.mode, enemies: [], projs: [], parts: [], hazards: [], texts: [], drops: [], boss: null, gameOver: false, paused: false, shake: 0, spawnT: 4, bossBanner: null, openChest: null });
   G.flags = (data && data.flags) || {}; G.time = (data && data.time) || 8; G.explored = (data && data.explored) || null; G.sessionStart = Date.now();
   G.weather = { rain: 0, target: 0, timer: rnd(60, 140) };
-  initMap(); UI.inv = UI.craft = UI.map = false; UI.chest = null; UI.held = null; UI.updateHeld(); UI.hideScreen(); UI.refreshPanels();
+  initMap(); if (typeof Expansion !== 'undefined') Expansion.reset(); UI.inv = UI.craft = UI.map = false; UI.chest = null; UI.held = null; UI.updateHeld(); UI.hideScreen(); UI.refreshPanels();
   G.state = 'play'; G.cam.x = player.x - 20; G.cam.y = player.y - 11; deadShown = false; $('hud').classList.remove('hidden'); UI.hbBuilt = false; G.uiDirty = true;
   MenuScene.look = player.look; saveT = 30;
 }
@@ -66,7 +66,10 @@ async function loadWorld(id) {
   if (meta.dead) { toast('Этот хардкор-забег завершён'); show('worlds'); return; }
   const world = new World(meta.seed, data.w, data.h); world.fg = data.fg; world.bg = data.bg; world.surf = data.surf; world.bio = data.bio; world.chests = data.chests || {}; world.altars = data.altars || []; world.spawn = data.spawn; world.flags = data.flags || {};
   for (let x = 0; x < world.w; x++) world.recalcSky(x);
-  const d = data.player, p = newPlayer(d.look, d.name); Object.assign(p, d); p.vx = p.vy = 0; p.dead = false; if (p.hp <= 0) p.hp = p.maxHp; p.iframes = 2;
+  const d = data.player, p = newPlayer(d.look, d.name); Object.assign(p, d);
+  while (p.equip.length < 5) p.equip.push(null);
+  if (p.coins === undefined) p.coins = 40;
+  p.vx = p.vy = 0; p.dead = false; if (p.hp <= 0) p.hp = p.maxHp; p.iframes = 2;
   G.world = world; G.mode = meta.mode; G.player = p; startGame(world, p, meta, data);
   try { localStorage.setItem('db_last', id); } catch (e) { }
   toast('Мир «' + meta.name + '» загружен');
@@ -89,6 +92,7 @@ function setupInput() {
     if (G.state !== 'play' || G.paused || UI.screen) return;
     if (G.player.dead) return;
     if (e.code === 'KeyE') UI.toggleInv(); else if (e.code === 'KeyC') UI.toggleCraft(); else if (e.code === 'KeyM') UI.toggleMap();
+    else if (e.code === 'KeyQ' && typeof Expansion !== 'undefined') Expansion.fireHook();
     else if (/^Digit\d$/.test(e.code)) { const n = +e.code[5]; G.player.sel = n === 0 ? 9 : n - 1; G.uiDirty = true; }
   });
   window.addEventListener('keyup', e => { delete G.keys[e.code]; });
@@ -132,6 +136,7 @@ function moveTip(e) {
 async function onClick(e) {
   const t = e.target; Snd.init();
   const rec = t.closest && t.closest('.rec'); if (rec) { UI.recSel = +rec.dataset.rec; UI.refreshPanels(); Snd.sfx('click'); return; }
+  const buy = t.closest && t.closest('[data-buy]'); if (buy && typeof Expansion !== 'undefined') { Expansion.buy(+buy.dataset.buy); return; }
   const tab = t.closest && t.closest('[data-filter]'); if (tab) { UI.filter = tab.dataset.filter; UI.refreshPanels(); return; }
   const sw = t.closest && t.closest('[data-sw]'); if (sw && UI.charState) { UI.charState.look[sw.dataset.sw] = COLS[sw.dataset.sw][+sw.dataset.v]; UI.rebuildSwatches(); return; }
   const st = t.closest && t.closest('[data-style]'); if (st && UI.charState) { UI.charState.look.style = +st.dataset.style; UI.rebuildSwatches(); return; }
@@ -159,6 +164,7 @@ async function onClick(e) {
     case 'savenow': saveWorld(false); break;
     case 'tomenu': toMenu(); break;
     case 'sort': UI.sortInv(); break; case 'close': UI.closeAll(); break; case 'craft': UI.doCraft(); break;
+    case 'closeshop': UI.hideScreen(); if (typeof Expansion !== 'undefined') Expansion.shopOpen = false; break;
   }
 }
 UI.rebuildSwatches = function () { const st = UI.charState; document.querySelectorAll('[data-sw]').forEach(el => { const k = el.dataset.sw; el.classList.toggle('on', JSON.stringify(st.look[k]) === JSON.stringify(COLS[k][+el.dataset.v])); }); document.querySelectorAll('[data-style]').forEach(el => el.classList.toggle('on', +el.dataset.style === st.look.style)); UI.drawCharPrev(); };
@@ -173,6 +179,7 @@ function updateGame(dt) {
   const n = Math.max(1, Math.ceil(dt / 0.02)), sdt = dt / n;
   for (let i = 0; i < n; i++) { updatePlayer(sdt); updateEnemies(sdt); updateProjs(sdt); updateDrops(sdt); }
   if (typeof Effects !== 'undefined') Effects.update(dt);
+  if (typeof Expansion !== 'undefined') { Expansion.updateHook(dt); Expansion.updateBombs(dt); Expansion.updateOxygen(dt); Expansion.updateMerchant(dt); }
   if (G.state !== 'play') return;
   G.time = (G.time + dt * 24 / DAYLEN) % 24; G.daylight = dayLight(G.time); G.isNight = G.time >= 19.5 || G.time < 5;
   if (!p.dead) spawnTick(dt);

@@ -28,7 +28,11 @@ const UI = {
   },
   click(c, i, right, shift) {
     const p = G.player; let s = this.getSlot(c, i); Snd.sfx('click');
-    if (c === 'eq' && this.held && !(ITEMS[this.held.id].type === 'armor' && ITEMS[this.held.id].slot === i)) return;
+    if (c === 'eq' && this.held) {
+      const hit = ITEMS[this.held.id];
+      if (i < 3 && !(hit.type === 'armor' && hit.slot === i)) return;
+      if (i >= 3 && hit.type !== 'acc') return;
+    }
     if (shift && !this.held && s) {
       if (this.chest && (c === 'inv' || c === 'chest')) { const to = c === 'inv' ? 'chest' : 'inv'; const arr = to === 'inv' ? p.inv : G.world.chests[this.chest]; const it = ITEMS[s.id]; let n = s.n; for (let k = 0; k < arr.length && n > 0; k++) { if (arr[k] && arr[k].id === s.id && arr[k].n < it.stack) { const a = Math.min(n, it.stack - arr[k].n); arr[k].n += a; n -= a; } } for (let k = 0; k < arr.length && n > 0; k++) if (!arr[k]) { arr[k] = { id: s.id, n }; n = 0; } if (n <= 0) this.setSlot(c, i, null); else s.n = n; }
       else if (ITEMS[s.id].type === 'armor' && c === 'inv') { equipFromSlot(i); }
@@ -57,7 +61,7 @@ const UI = {
     let html = '';
     if (this.inv) {
       let g = ''; for (let i = 0; i < 40; i++) g += this.slotHTML('inv', i);
-      let eq = ''; const lab = ['Шлем', 'Нагрудник', 'Поножи']; for (let i = 0; i < 3; i++) eq += `<div style="display:flex;align-items:center;gap:8px;font-size:12px">${this.slotHTML('eq', i)}${lab[i]}</div>`;
+      let eq = ''; const lab = ['Шлем', 'Нагрудник', 'Поножи', 'Аксессуар 1', 'Аксессуар 2']; for (let i = 0; i < 5; i++) eq += `<div style="display:flex;align-items:center;gap:8px;font-size:12px">${this.slotHTML('eq', i)}${lab[i]}</div>`;
       let chest = ''; if (this.chest && G.world.chests[this.chest]) { let cg = ''; for (let i = 0; i < 20; i++) cg += this.slotHTML('chest', i); chest = `<div><h3>Сундук</h3><div class="grid" style="grid-template-columns:repeat(5,48px)">${cg}</div></div>`; }
       let cre = ''; if (G.mode === 'creative') { let cg = ''; ITEMS.forEach(it => { if (it) cg += `<div class="slot" data-c="cre" data-i="${it.id}" title="${it.n}"><img src="${Sprites.iconURL[it.id]}"></div>`; }); cre = `<div><h3>Все предметы</h3><div class="grid" style="grid-template-columns:repeat(6,48px);max-height:340px;overflow-y:auto">${cg}</div></div>`; }
       html += `<div class="panel" id="invp"><div><h3>Экипировка</h3><div class="eqcol">${eq}</div><div class="stats">${this.stats()}</div></div>
@@ -130,10 +134,16 @@ const UI = {
     $('hpFill').style.width = (p.hp / p.maxHp * 100) + '%'; $('hpTxt').textContent = Math.ceil(p.hp) + ' / ' + p.maxHp;
     $('mpFill').style.width = (p.mana / p.maxMana * 100) + '%'; $('mpTxt').textContent = Math.floor(p.mana) + ' / ' + p.maxMana;
     const need = Math.floor(40 * Math.pow(p.level, 1.3)); $('xpFill').style.width = (p.xp / need * 100) + '%'; $('lvlTxt').textContent = 'Ур. ' + p.level;
+    const o2b = $('o2Bar');
+    if (o2b) {
+      const ox = p.oxygen === undefined ? 100 : p.oxygen;
+      if (ox < 99.5) { o2b.classList.remove('hidden'); $('o2Fill').style.width = ox + '%'; $('o2Txt').textContent = 'O2 ' + Math.ceil(ox) + '%'; }
+      else o2b.classList.add('hidden');
+    }
     const w = G.world, hh = Math.floor(G.time), mm = Math.floor((G.time - hh) * 60), dep = Math.floor(p.y + p.h - 78);
     const bm = w.biomeAt(Math.floor(p.x), Math.floor(p.y));
     const zone = dep < 5 ? 'Поверхность' : dep < 55 ? 'Пещеры' : dep < 120 ? 'Глубины' : 'Бездна';
-    $('info').innerHTML = `<b>${BIOME_NAMES[bm] || bm}</b> • ${zone}<br>${dep < 0 ? 'Высота: ' + (-dep) : 'Глубина: ' + dep} м<br>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${G.isNight ? '(ночь)' : '(день)'}${G.weather.rain > 0.2 ? ' • Дождь' : ''}<br>${DIFFS[G.mode]}${Settings.v.fps ? ' • FPS: ' + G.fps : ''}`;
+    $('info').innerHTML = `<b>${BIOME_NAMES[bm] || bm}</b> • ${zone}<br>${dep < 0 ? 'Высота: ' + (-dep) : 'Глубина: ' + dep} м • 🪙 ${p.coins || 0}<br>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${G.isNight ? '(ночь)' : '(день)'}${G.weather.rain > 0.2 ? ' • Дождь' : ''}<br>${DIFFS[G.mode]}${Settings.v.fps ? ' • FPS: ' + G.fps : ''}`;
     const bb = $('bossbar'); if (G.boss && !G.boss.dead) { bb.classList.remove('hidden'); $('bossname').textContent = G.boss.def.n; $('bossFill').style.width = clamp(G.boss.hp / G.boss.maxhp * 100, 0, 100) + '%'; } else bb.classList.add('hidden');
     const bn = $('banner'); if (G.bossBanner && G.bossBanner.t > 0) { G.bossBanner.t -= dt; bn.innerHTML = G.bossBanner.txt + (G.bossBanner.sub ? `<small>${G.bossBanner.sub}</small>` : ''); bn.classList.add('on'); } else bn.classList.remove('on');
     // миникарта
@@ -202,7 +212,7 @@ const UI = {
     this.setScreen(`<div class="box" style="width:600px"><h2>Управление</h2><div class="keys">
       <b>A / D</b><span>Движение влево / вправо</span><b>Shift</b><span>Бег</span><b>Пробел</b><span>Прыжок (в воде — плыть вверх)</span><b>W / S</b><span>Лестница вверх / вниз; S — спрыгнуть с платформы</span>
       <b>ЛКМ</b><span>Действие предмета: добыча, удар, магия, зелье, установка</span><b>ПКМ</b><span>Строительство и взаимодействие (двери, сундуки, кровать, алтари, верстак)</span>
-      <b>E</b><span>Инвентарь</span><b>C</b><span>Крафт</span><b>M</b><span>Карта мира</span><b>1 – 0</b><span>Выбор предмета в панели быстрого доступа (колесо мыши тоже)</span>
+      <b>E</b><span>Инвентарь</span><b>C</b><span>Крафт</span><b>M</b><span>Карта мира</span><b>Q</b><span>Крюк-кошка (если есть)</span><b>1 – 0</b><span>Выбор предмета в панели быстрого доступа (колесо мыши тоже)</span>
       <b>ESC</b><span>Пауза / закрыть окно</span><b>F</b><span>Полноэкранный режим</span></div>
       <div style="margin-top:14px">${this.btn('Обучение', 'tutorial')}${this.btn('Назад', 'back')}</div></div>`, 'dim');
   },

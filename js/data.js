@@ -64,7 +64,9 @@ const I = {
   BAR_C: 120, BAR_I: 121, BAR_S: 122, BAR_G: 123, BAR_E: 124,
   STAFF: 150, POT_H: 151, POT_M: 152,
   GEL: 160, SHELL: 161, WING: 162, SPORE: 163, ECTO: 164, TOOTH: 165, GOLEMCORE: 166, SCALE: 167,
-  ABYSS_CORE: 170, ROOT_BLADE: 180, ABYSS_BLADE: 181, WALL_PL: 50, WALL_ST: 51, WALL_DI: 52, WALL_BR: 53
+  ABYSS_CORE: 170, ROOT_BLADE: 180, ABYSS_BLADE: 181, WALL_PL: 50, WALL_ST: 51, WALL_DI: 52, WALL_BR: 53,
+  BOW_W: 190, BOW_I: 191, ARROW_FIRE: 192, BOMB: 193, DYNAMITE: 194,
+  HOOK: 200, CLOUD_BOTTLE: 201, BOOTS: 202, RING_REGEN: 203
 };
 const ITEMS = [];
 function defI(id, n, o) { ITEMS[id] = Object.assign({ id, n, stack: 999, type: 'mat', desc: '' }, o || {}); }
@@ -101,6 +103,15 @@ defI(164, 'Эктоплазма', {}); defI(165, 'Зуб червя', {}); defI(
 defI(170, 'Ядро Бездны', { type: 'summon', stack: 5, desc: 'Используйте у Алтаря бездны (ПКМ)' });
 defI(180, 'Корневой клинок', { type: 'weapon', dmg: 38, stack: 1, cd: 0.32, desc: 'Награда Хранителя корней' });
 defI(181, 'Клинок Бездны', { type: 'weapon', dmg: 78, stack: 1, cd: 0.28, desc: 'Награда Сердца Бездны' });
+defI(190, 'Деревянный лук', { type: 'bow', dmg: 13, cd: 0.42, stack: 1, mat: 0, desc: 'Стреляет огненными стрелами (освещают пещеры)' });
+defI(191, 'Железный лук', { type: 'bow', dmg: 24, cd: 0.34, stack: 1, mat: 2, desc: 'Мощный лук дальнего боя' });
+defI(192, 'Огненная стрела', { type: 'ammo', stack: 999, desc: 'Освещает пещеры в полёте и поджигает врагов' });
+defI(193, 'Бомба', { type: 'bomb', radius: 3, dmg: 45, stack: 99, desc: 'Взрывает блоки в радиусе 3×3' });
+defI(194, 'Динамит', { type: 'bomb', radius: 5, dmg: 95, stack: 50, desc: 'Мощный взрыв в радиусе 5×5' });
+defI(200, 'Крюк-кошка', { type: 'acc', stack: 1, desc: 'Нажмите Q чтобы зацепиться за стену или потолок' });
+defI(201, 'Облако в бутылке', { type: 'acc', stack: 1, desc: 'Позволяет делать двойной прыжок в воздухе' });
+defI(202, 'Сапоги странника', { type: 'acc', stack: 1, desc: '+35% к скорости бега' });
+defI(203, 'Кольцо регенерации', { type: 'acc', stack: 1, desc: 'Постоянно восстанавливает +3 HP/сек' });
 
 /* ===== КРАФТ (станции: null / bench / furnace) ===== */
 const R = (out, n, inp, st) => ({ out, n, inp, st: st || null });
@@ -123,7 +134,16 @@ const RECIPES = [
   R(139, 1, [[124, 5]], 'bench'), R(140, 1, [[124, 8]], 'bench'), R(141, 1, [[124, 6]], 'bench'),
   R(150, 1, [[14, 8], [123, 3]], 'bench'),
   R(151, 2, [[163, 1], [160, 2]], 'bench'), R(152, 2, [[14, 1], [163, 1]], 'bench'),
-  R(170, 1, [[14, 10], [123, 4], [164, 3]], 'bench')
+  R(170, 1, [[14, 10], [123, 4], [164, 3]], 'bench'),
+  R(190, 1, [[26, 8], [160, 2]], 'bench'),
+  R(191, 1, [[121, 6], [160, 3]], 'bench'),
+  R(192, 15, [[26, 2], [17, 1]], 'bench'),
+  R(193, 3, [[121, 1], [8, 2], [160, 2]], 'bench'),
+  R(194, 2, [[193, 2], [167, 1]], 'bench'),
+  R(200, 1, [[121, 5], [160, 4]], 'bench'),
+  R(201, 1, [[23, 3], [164, 3], [14, 2]], 'bench'),
+  R(202, 1, [[121, 4], [162, 3]], 'bench'),
+  R(203, 1, [[123, 4], [151, 2]], 'bench')
 ];
 
 /* ===== ПРОТИВНИКИ ===== */

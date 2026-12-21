@@ -4,7 +4,8 @@ const REACH = 5.6;
 function newPlayer(look, name) {
   const p = {
     name: name || 'Странник', look, x: 0, y: 0, w: 0.6, h: 1.4, vx: 0, vy: 0, face: 1, onGround: false, climb: false,
-    level: 1, xp: 0, hp: 100, maxHp: 100, mana: 20, maxMana: 20, inv: new Array(40).fill(null), equip: [null, null, null], sel: 0,
+    level: 1, xp: 0, hp: 100, maxHp: 100, mana: 20, maxMana: 20, inv: new Array(40).fill(null), equip: [null, null, null, null, null], sel: 0,
+    coins: 40, oxygen: 100, airJumps: 0,
     iframes: 0, dead: false, deadT: 0, anim: 0, useT: 0, useKind: '', atkCd: 0, swingHit: true, mineProg: 0, mineKey: '', placeCd: 0,
     spawn: null, lastDmg: 99, manaCd: 0, stepT: 0, coyote: 0, held: null, stats: { kills: 0, blocks: 0, deaths: 0, crafted: 0 }
   };
@@ -32,7 +33,7 @@ function removeItem(id, n) {
   const inv = G.player.inv; for (let i = inv.length - 1; i >= 0 && n > 0; i--) { const s = inv[i]; if (s && s.id === id) { const a = Math.min(n, s.n); s.n -= a; n -= a; if (s.n <= 0) inv[i] = null; } }
   G.uiDirty = true;
 }
-function playerDef() { let d = 0; G.player.equip.forEach(s => { if (s) d += ITEMS[s.id].def; }); return d; }
+function playerDef() { let d = 0; for (let i = 0; i < 3; i++) { const s = G.player.equip[i]; if (s && ITEMS[s.id] && ITEMS[s.id].def) d += ITEMS[s.id].def; } return d; }
 function playerDmgMult() { return 1 + 0.06 * (G.player.level - 1); }
 function gainXP(n) {
   const p = G.player; p.xp += n; p.stats.kills++;
@@ -110,6 +111,7 @@ function usePlace(tx, ty) {
   return false;
 }
 function useRight(tx, ty) {
+  if (typeof Expansion !== 'undefined' && Expansion.tryTalkMerchant(tx, ty)) return;
   const p = G.player, w = G.world, id = w.get(tx, ty), b = BLOCKS[id], s = p.inv[p.sel], it = s ? ITEMS[s.id] : null;
   if (reachOK(tx, ty, 6.5) && id) {
     if (b.door) { w.set(tx, ty, id === B.DOOR ? B.DOOR_OPEN : B.DOOR); Snd.sfx('door'); return; }
@@ -145,6 +147,23 @@ function tryUseItem(dt) {
   if (it && it.type === 'consume') {
     if (p.atkCd <= 0) { p.atkCd = 0.6; if (it.heal && p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + it.heal); floatText(p.x, p.y, '+' + it.heal, '#6f6'); } else if (it.mana && p.mana < p.maxMana) { p.mana = Math.min(p.maxMana, p.mana + it.mana); floatText(p.x, p.y, '+' + it.mana, '#6af'); } else return; Snd.sfx('pickup'); if (G.mode !== 'creative') { s.n--; if (s.n <= 0) p.inv[p.sel] = null; G.uiDirty = true; } }
     return;
+  }
+  if (it && it.type === 'bow') {
+    if (p.atkCd > 0) return;
+    if (G.mode !== 'creative' && countItem(I.ARROW_FIRE) < 1) {
+      if (!p.warnT || p.warnT <= 0) { toast('Нужны огненные стрелы (крафт или Торговец)'); p.warnT = 1.4; }
+      return;
+    }
+    if (G.mode !== 'creative') removeItem(I.ARROW_FIRE, 1);
+    const a = Math.atan2(G.my - (p.y + 0.5), G.mx - p.x);
+    addProj({ x: p.x + Math.cos(a) * 0.8, y: p.y + 0.5 + Math.sin(a) * 0.8, vx: Math.cos(a) * 26, vy: Math.sin(a) * 26 - 1.5, grav: 16, dmg: it.dmg * playerDmgMult(), col: '#ff9a2a', r: 0.28, life: 2.2 });
+    p.atkCd = it.cd || 0.4; p.useT = 0.25; p.useKind = 'attack'; p.swingHit = true; Snd.sfx('shoot'); return;
+  }
+  if (it && it.type === 'bomb') {
+    if (p.atkCd > 0) return;
+    if (typeof Expansion !== 'undefined') Expansion.throwBomb(it);
+    if (G.mode !== 'creative') { s.n--; if (s.n <= 0) p.inv[p.sel] = null; G.uiDirty = true; }
+    p.atkCd = 0.45; p.useT = 0.22; p.useKind = 'attack'; p.swingHit = true; return;
   }
   if (it && (it.type === 'weapon' || it.type === 'staff')) {
     if (p.atkCd > 0) return;
@@ -189,11 +208,13 @@ function updatePlayer(dt) {
   if (p.useT > 0) p.useT -= dt;
   // мана и здоровье
   p.manaCd -= dt; if (p.manaCd <= 0) p.mana = Math.min(p.maxMana, p.mana + 5 * dt);
+  if (typeof Expansion !== 'undefined' && Expansion.hasAccessory(I.RING_REGEN) && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 3.0 * dt);
   if (p.lastDmg > 5 && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 1.2 * dt);
   const blocked = G.ui.anyOpen();
   const L = !blocked && (K.KeyA || K.ArrowLeft), Rr = !blocked && (K.KeyD || K.ArrowRight), run = K.ShiftLeft || K.ShiftRight, jumpK = !blocked && K.Space, up = !blocked && (K.KeyW || K.ArrowUp), down = !blocked && (K.KeyS || K.ArrowDown);
   const inW = inLiquid(p, B.WATER) || w.get(Math.floor(p.x), Math.floor(p.y + 0.3)) === B.WATER;
-  const spd = (run ? 8.6 : 5.4) * (inW ? 0.6 : 1);
+  const bootMult = (typeof Expansion !== 'undefined' && Expansion.hasAccessory(I.BOOTS)) ? 1.35 : 1;
+  const spd = (run ? 8.6 : 5.4) * bootMult * (inW ? 0.6 : 1);
   const dir = (Rr ? 1 : 0) - (L ? 1 : 0);
   p.vx = lerp(p.vx, dir * spd, clamp(dt * (p.onGround ? 16 : 7), 0, 1));
   if (dir && p.useT <= 0) p.face = dir;
@@ -203,9 +224,19 @@ function updatePlayer(dt) {
   if (p.climb) { p.vy = up ? -5.5 : down ? 5.5 : 0; if (jumpK) { p.climb = false; p.vy = -13; } }
   else {
     p.vy = Math.min(p.vy + GRAV * (inW ? 0.3 : 1) * dt, inW ? 7 : MAXFALL);
+    if (p.onGround) p.airJumps = (typeof Expansion !== 'undefined' && Expansion.hasAccessory(I.CLOUD_BOTTLE)) ? 1 : 0;
     p.coyote = p.onGround ? 0.1 : p.coyote - dt;
     if (inW) { if (jumpK) p.vy = Math.max(p.vy - 70 * dt, -7); p.vx *= 0.97; }
-    else if (jumpK && p.coyote > 0 && !p.jumpHeld) { p.vy = -20.5; p.coyote = 0; Snd.sfx('jump'); }
+    else if (jumpK && !p.jumpHeld) {
+      if (typeof Expansion !== 'undefined' && Expansion.hook && Expansion.hook.latched) {
+        Expansion.hook = null; p.vy = -19.5; Snd.sfx('jump');
+      } else if (p.coyote > 0) {
+        p.vy = -20.5; p.coyote = 0; Snd.sfx('jump');
+      } else if (p.airJumps > 0) {
+        p.airJumps--; p.vy = -19.5; p.landVy = 0; Snd.sfx('jump');
+        if (typeof Effects !== 'undefined') Effects.ring(p.x, p.y + p.h, '#eef8ff', 1.2, 0.25);
+      }
+    }
   }
   p.jumpHeld = jumpK;
   if (down && !p.climb) p.dropT = 0.2;

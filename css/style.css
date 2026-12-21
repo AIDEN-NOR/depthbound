@@ -8,7 +8,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .bar{position:relative;height:19px;border:2px solid #0a0614;border-radius:4px;background:rgba(18,12,32,.9);box-shadow:0 0 0 1px #6a56c8,0 4px 12px rgba(0,0,0,.6);overflow:hidden;margin-bottom:5px;width:236px}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;transition:width .14s ease-out}
 .bar::after{content:"";position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
-.bar.hp i{background:linear-gradient(#ff6a7a,#c01a3a)}.bar.mp i{background:linear-gradient(#6aa8ff,#2050d0)}.bar.xp{height:12px}.bar.xp i{background:linear-gradient(#ffe27a,#d09a1a)}
+.bar.hp i{background:linear-gradient(#ff6a7a,#c01a3a)}.bar.mp i{background:linear-gradient(#6aa8ff,#2050d0)}.bar.xp{height:12px}.bar.xp i{background:linear-gradient(#ffe27a,#d09a1a)}.bar.o2{height:12px}.bar.o2 i{background:linear-gradient(#70f0ff,#20a8d8)}
 .bar.boss{width:520px;height:20px}.bar.boss i{background:linear-gradient(#b88aff,#6a2ad0)}
 .bar span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:14px;text-shadow:1px 1px 0 #000;font-weight:bold}
 .bar.xp span{font-size:10px;line-height:9px}

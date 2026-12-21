@@ -132,6 +132,14 @@ function drawIcon(id) {
     case 166: px(g, 3, 3, 10, 10, '#5a6a9a'); px(g, 5, 5, 6, 6, '#8ab0ff'); px(g, 6, 6, 3, 3, '#e0f0ff'); px(g, 3, 3, 10, 1, '#8a9ac8'); break;
     case 167: px(g, 3, 4, 10, 8, '#e8661a'); px(g, 4, 5, 8, 2, '#ffae3a'); px(g, 5, 8, 6, 2, '#b8420a'); px(g, 7, 3, 2, 1, '#ffd23a'); break;
     case 170: px(g, 4, 3, 8, 10, '#8a3aff'); px(g, 3, 5, 10, 6, '#a05aff'); px(g, 6, 5, 4, 6, '#e0b0ff'); px(g, 7, 6, 2, 2, '#fff'); break;
+    case 190: case 191: { const bc = id === 191 ? '#b8c4d8' : '#a8703a'; px(g, 5, 2, 2, 2, bc); px(g, 7, 3, 2, 2, bc); px(g, 8, 5, 2, 6, bc); px(g, 7, 11, 2, 2, bc); px(g, 5, 12, 2, 2, bc); px(g, 5, 4, 1, 8, '#e8e4d8'); break; }
+    case 192: for (let i = 0; i < 9; i++) pt(3 + i, 12 - i, '#8a5a2c'); px(g, 11, 2, 3, 3, '#ff8a2a'); px(g, 12, 3, 2, 2, '#ffe27a'); px(g, 2, 12, 2, 2, '#fff'); break;
+    case 193: ellipseRows(g, 8, 9, 5, 5, '#2b2d38', '#14151c', '#585c70'); px(g, 7, 2, 2, 3, '#a08050'); px(g, 8, 1, 2, 2, '#ff9a2a'); px(g, 9, 1, 1, 1, '#fff2a0'); break;
+    case 194: px(g, 5, 4, 6, 10, '#d83434'); px(g, 5, 6, 6, 1, '#222'); px(g, 5, 11, 6, 1, '#222'); px(g, 6, 4, 2, 10, '#ff5a5a'); px(g, 7, 2, 2, 2, '#d8c088'); px(g, 8, 1, 2, 2, '#ffae2a'); break;
+    case 200: for (let i = 0; i < 7; i++) pt(3 + i, 12 - i, '#7a8498'); px(g, 9, 3, 4, 2, '#b8c4d8'); px(g, 11, 5, 2, 4, '#b8c4d8'); px(g, 12, 2, 2, 2, '#fff'); break;
+    case 201: px(g, 6, 1, 4, 2, '#a8703a'); px(g, 4, 3, 8, 11, 'rgba(180,225,255,0.65)'); px(g, 5, 7, 6, 5, '#eef8ff'); px(g, 6, 6, 4, 2, '#fff'); break;
+    case 202: px(g, 3, 4, 4, 8, '#3a7a52'); px(g, 3, 10, 9, 4, '#2a5a3a'); px(g, 4, 5, 2, 5, '#60c078'); px(g, 9, 10, 4, 2, '#ffd36a'); break;
+    case 203: px(g, 4, 4, 8, 8, '#ffd36a'); px(g, 6, 6, 4, 4, '#120c20'); px(g, 6, 2, 4, 3, '#ff4a6a'); px(g, 7, 2, 2, 1, '#ffb0c0'); break;
     default: px(g, 4, 4, 8, 8, '#aaa');
   }
   return c;

@@ -164,6 +164,7 @@ function renderGame(ctx, W, H, Z) {
       const arr = tex[f];
       if (f === B.TORCH) t = arr[(fr + x) & 3]; else if (f === B.FLOWER) t = arr[(x * 7 + y) & 3]; else if (f === B.BOOKSHELF) t = arr[(x + y) & 3]; else t = arr[(hash2(x, y, 3) * 4) | 0];
       ctx.drawImage(t, X, Y);
+      if (typeof Expansion !== 'undefined') Expansion.drawAutoTileEdges(ctx, w, x, y, X, Y, f);
       if (f === B.GRASS || f === B.SNOW) { /* верхняя кромка */ }
       if (b.light && b.lc && b.light > 0.3 && f !== B.WATER) em.push({ x, y, c: b.lc, r: f === B.TORCH ? 4.5 : b.light * 4, a: f === B.TORCH ? 0.55 + Math.sin(tnow * 11 + x) * 0.07 : 0.4 });
     }
@@ -173,8 +174,11 @@ function renderGame(ctx, W, H, Z) {
   // капли/дропы
   G.drops.forEach(d => { const ic = Sprites.icons[d.id]; if (!ic) return; const bob = Math.sin(Render.time * 3 + d.x) * 1.2; const bl = BLOCKS[d.id]; if (bl && bl.light) em.push({ x: d.x - 0.5, y: d.y - 0.5, c: bl.lc || [255, 255, 255], r: 1.4, a: 0.35 }); ctx.drawImage(ic, d.x * 16 - 5, d.y * 16 - 7 + bob, 10, 10); });
   // существа
+  if (typeof Expansion !== 'undefined') Expansion.drawMerchant(ctx);
   G.enemies.forEach(e => drawEnemy(ctx, e, em));
+  if (typeof Expansion !== 'undefined') Expansion.drawHook(ctx);
   drawPlayer(ctx, p);
+  if (typeof Expansion !== 'undefined') { Expansion.drawSwordArc(ctx, p); Expansion.drawBombs(ctx); }
   // снаряды
   G.projs.forEach(q => { const c = q.col || '#fff'; const g2 = ctx; g2.fillStyle = c; g2.fillRect(q.x * 16 - q.r * 8, q.y * 16 - q.r * 8, q.r * 16, q.r * 16); g2.fillStyle = '#fff'; g2.fillRect(q.x * 16 - 1, q.y * 16 - 1, 2, 2); em.push({ x: q.x - 0.5, y: q.y - 0.5, c: hexRGB(c), r: 2.2, a: 0.6 }); });
   G.hazards.forEach(h => drawHazard(ctx, h));
