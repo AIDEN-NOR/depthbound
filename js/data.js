@@ -7,7 +7,8 @@ const B = {
   SILVER: 11, GOLD: 12, OBSIDIAN: 13, CRYSTAL: 14, ETHER: 15, WATER: 16, TORCH: 17, BENCH: 18, FURNACE: 19,
   CHEST: 20, BED: 21, DOOR: 22, GLASS: 23, LADDER: 24, PLATFORM: 25, PLANKS: 26, MUSHB: 27, LAVA: 28, BRICK: 29,
   ALTAR_F: 30, TABLE: 31, SANDSTONE: 32, ICE: 33, BASALT: 34, FLOWER: 35, TUFT: 36, ALTAR_A: 37, CACTUS: 38,
-  MUSHROOM: 39, CRYSTALDECO: 40, LAMP: 41, BOOKSHELF: 42, DOOR_OPEN: 43
+  MUSHROOM: 39, CRYSTALDECO: 40, LAMP: 41, BOOKSHELF: 42, DOOR_OPEN: 43,
+  CRUCIBLE: 44, GENERATOR: 45, MACERATOR: 46
 };
 const BLOCKS = [];
 function defB(id, n, h, t, o) { BLOCKS[id] = Object.assign({ id, n, h, t, solid: true }, o || {}); }
@@ -55,6 +56,9 @@ defB(40, 'Кристальный росток', 0.5, 0, { solid: false, decor: t
 defB(41, 'Лампа', 1, 0, { solid: false, light: 1, lc: [255, 230, 150], decor: true });
 defB(42, 'Книжный шкаф', 2, 0, { solid: false, decor2: true });
 defB(43, 'Дверь (открыта)', 2, 0, { solid: false, door: true, open: true, drop: 22, noitem: true });
+defB(44, 'Магический тигель', 3, 1, { solid: false, crucible: true, light: 0.65, lc: [170, 95, 255] });
+defB(45, 'Угольный генератор', 4, 2, { solid: false, generator: true, light: 0.55, lc: [255, 145, 50] });
+defB(46, 'Дробитель руд (×2)', 4, 2, { solid: false, macerator: true, light: 0.45, lc: [80, 210, 255] });
 const WALLS = [null, { n: 'Земляная стена', c: [90, 62, 42] }, { n: 'Каменная стена', c: [66, 66, 78] }, { n: 'Дощатая стена', c: [120, 84, 50] }, { n: 'Кирпичная стена', c: [90, 70, 80] }];
 
 /* ===== ПРЕДМЕТЫ ===== */
@@ -66,7 +70,8 @@ const I = {
   GEL: 160, SHELL: 161, WING: 162, SPORE: 163, ECTO: 164, TOOTH: 165, GOLEMCORE: 166, SCALE: 167,
   ABYSS_CORE: 170, ROOT_BLADE: 180, ABYSS_BLADE: 181, WALL_PL: 50, WALL_ST: 51, WALL_DI: 52, WALL_BR: 53,
   BOW_W: 190, BOW_I: 191, ARROW_FIRE: 192, BOMB: 193, DYNAMITE: 194,
-  HOOK: 200, CLOUD_BOTTLE: 201, BOOTS: 202, RING_REGEN: 203
+  HOOK: 200, CLOUD_BOTTLE: 201, BOOTS: 202, RING_REGEN: 203,
+  WAND_LIGHTNING: 210, WAND_EXCAVATE: 211, PIRATE_MAP: 212, CUTLASS: 213, DRILL: 214, JETPACK: 215
 };
 const ITEMS = [];
 function defI(id, n, o) { ITEMS[id] = Object.assign({ id, n, stack: 999, type: 'mat', desc: '' }, o || {}); }
@@ -112,6 +117,12 @@ defI(200, 'Крюк-кошка', { type: 'acc', stack: 1, desc: 'Нажмите 
 defI(201, 'Облако в бутылке', { type: 'acc', stack: 1, desc: 'Позволяет делать двойной прыжок в воздухе' });
 defI(202, 'Сапоги странника', { type: 'acc', stack: 1, desc: '+35% к скорости бега' });
 defI(203, 'Кольцо регенерации', { type: 'acc', stack: 1, desc: 'Постоянно восстанавливает +3 HP/сек' });
+defI(210, 'Жезл молний', { type: 'wand', wand: 'lightning', dmg: 38, mana: 8, stack: 1, desc: '[Arcana] Бьёт цепной молнией по врагам' });
+defI(211, 'Жезл копателя', { type: 'wand', wand: 'excavate', mana: 3, stack: 1, desc: '[Arcana] Магический луч добывает блоки на расстоянии' });
+defI(212, 'Карта пиратов', { type: 'summon', summon: 'pirates', stack: 5, desc: '[Pirates] ПКМ — начать Пиратское вторжение!' });
+defI(213, 'Абордажная сабля', { type: 'weapon', dmg: 48, cd: 0.24, stack: 1, mat: 3, desc: '[Pirates] Сверхбыстрая сабля капитана' });
+defI(214, 'Электробур', { type: 'tool', power: 16, tier: 5, dmg: 18, stack: 1, mat: 4, electric: true, desc: '[Industrial] Копает в 3× быстрее за счёт энергии EU' });
+defI(215, 'Реактивный ранец', { type: 'acc', stack: 1, desc: '[Industrial] Зажмите Пробел в воздухе для полёта (EU)' });
 
 /* ===== КРАФТ (станции: null / bench / furnace) ===== */
 const R = (out, n, inp, st) => ({ out, n, inp, st: st || null });
@@ -143,7 +154,13 @@ const RECIPES = [
   R(200, 1, [[121, 5], [160, 4]], 'bench'),
   R(201, 1, [[23, 3], [164, 3], [14, 2]], 'bench'),
   R(202, 1, [[121, 4], [162, 3]], 'bench'),
-  R(203, 1, [[123, 4], [151, 2]], 'bench')
+  R(203, 1, [[123, 4], [151, 2]], 'bench'),
+  R(44, 1, [[121, 6], [14, 4]], 'bench'),
+  R(45, 1, [[121, 8], [19, 1], [120, 4]], 'bench'),
+  R(46, 1, [[121, 10], [120, 6], [14, 3]], 'bench'),
+  R(212, 1, [[26, 6], [123, 2], [164, 2]], 'bench'),
+  R(214, 1, [[121, 10], [123, 4], [14, 4]], 'bench'),
+  R(215, 1, [[121, 12], [120, 8], [167, 3]], 'bench')
 ];
 
 /* ===== ПРОТИВНИКИ ===== */
@@ -158,7 +175,10 @@ const ENEMIES = {
   salamander: { n: 'Огненная саламандра', hp: 110, dmg: 30, spd: 3, w: 1.6, h: 0.8, xp: 55, drops: [[167, 1, 2, 0.8], [13, 1, 2, 0.5], [15, 1, 1, 0.12]] },
   shard: { n: 'Кристальный осколок', hp: 14, dmg: 14, spd: 6.5, w: 0.7, h: 0.7, xp: 3, fly: true, drops: [[14, 1, 1, 0.5]] },
   root: { n: 'Хранитель корней', hp: 1500, dmg: 26, spd: 3, w: 3.6, h: 4.6, xp: 400, boss: true, drops: [] },
-  heart: { n: 'Сердце Бездны', hp: 3200, dmg: 34, spd: 4, w: 2.8, h: 2.8, xp: 900, boss: true, fly: true, noclip: true, drops: [] }
+  heart: { n: 'Сердце Бездны', hp: 3200, dmg: 34, spd: 4, w: 2.8, h: 2.8, xp: 900, boss: true, fly: true, noclip: true, drops: [] },
+  pirate: { n: 'Пират-матрос', hp: 75, dmg: 20, spd: 4.4, w: 0.9, h: 1.5, xp: 30, pirate: true, drops: [[193, 1, 2, 0.35], [123, 1, 1, 0.25]] },
+  pirate_gunner: { n: 'Пират-стрелок', hp: 60, dmg: 18, spd: 3.2, w: 0.9, h: 1.5, xp: 34, pirate: true, drops: [[192, 5, 12, 0.6], [193, 1, 2, 0.3]] },
+  pirate_captain: { n: 'Капитан Чёрной Бездны', hp: 1850, dmg: 32, spd: 3.8, w: 1.4, h: 2.1, xp: 600, boss: true, pirate: true, drops: [[213, 1, 1, 1], [194, 4, 8, 1]] }
 };
 const BIOME_NAMES = { forest: 'Зелёный лес', desert: 'Пустыня', snow: 'Заснеженные горы', mush: 'Грибные пещеры', crystal: 'Кристаллические глубины', volcano: 'Вулканические подземелья', cave: 'Пещеры' };
 const DIFFS = { normal: 'Обычный', hard: 'Сложный', hardcore: 'Хардкор', creative: 'Творческий' };

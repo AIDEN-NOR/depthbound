@@ -115,6 +115,8 @@ function hurtEnemy(e, dmg, kx, ky) {
 function killEnemy(e) {
   e.dead = true; const d = e.def; burst(e.x, e.y + e.h / 2, d.boss ? '#fff' : '#d44', d.boss ? 60 : 14, d.boss ? 14 : 7);
   gainXP(d.xp);
+  if (typeof ModArcana !== 'undefined') ModArcana.onEnemyKill(e);
+  if (typeof ModPirates !== 'undefined') ModPirates.onEnemyKill(e);
   const coinDrop = Math.max(2, Math.round(d.xp * (d.boss ? 0.6 : 0.45)));
   if (G.player) { G.player.coins = (G.player.coins || 0) + coinDrop; floatText(e.x, e.y - 0.7, '+' + coinDrop + ' 🪙', '#ffd36a'); }
   d.drops.forEach(r => { if (Math.random() < r[3]) dropItem(e.x, e.y + e.h / 2, r[0], rndi(r[1], r[2])); });
@@ -189,6 +191,34 @@ function updateEnemy(e, dt) {
       break;
     case 'root': updateRoot(e, dt, dx, dy, dist, dir); break;
     case 'heart': updateHeart(e, dt, dx, dy, dist, dir); break;
+    case 'pirate':
+      if (dist < 32) { e.vx = lerp(e.vx, dir * e.spd, dt * 6); e.face = dir; }
+      if (e.hitWall && e.onGround) e.vy = -13;
+      break;
+    case 'pirate_gunner':
+      if (dist < 30) { const want = dist > 11 ? dir : dist < 6 ? -dir : 0; e.vx = lerp(e.vx, want * e.spd, dt * 5); e.face = dir; }
+      if (e.hitWall && e.onGround) e.vy = -12;
+      e.cd -= dt;
+      if (e.cd <= 0 && dist < 20) {
+        e.cd = 2.0;
+        const a = Math.atan2(dy - 0.5, dx);
+        addProj({ x: e.x + dir * 0.8, y: e.y + 0.6, vx: Math.cos(a) * 18, vy: Math.sin(a) * 18, grav: 2, dmg: e.dmg * 0.85, hostile: true, col: '#ffd24a', r: 0.25, life: 2.2 });
+        Snd.sfx('shoot', 0.7);
+      }
+      break;
+    case 'pirate_captain':
+      if (dist < 40) { e.vx = lerp(e.vx, dir * e.spd, dt * 5); e.face = dir; }
+      if (e.hitWall && e.onGround) e.vy = -15;
+      e.cd -= dt;
+      if (e.cd <= 0 && dist < 26) {
+        e.cd = 2.4;
+        for (let k = -1; k <= 1; k++) {
+          const a = Math.atan2(dy - 1.5, dx) + k * 0.14;
+          addProj({ x: e.x + dir, y: e.y + 0.8, vx: Math.cos(a) * 16, vy: Math.sin(a) * 16 - 2, grav: 12, dmg: e.dmg * 0.85, hostile: true, col: '#ff7a2a', r: 0.42, life: 2.6 });
+        }
+        Snd.sfx('boom', 0.6);
+      }
+      break;
   }
   if (e.knock) { e.vx += e.knock; e.knock = 0; }
   if (d.fly && !d.noclip) { moveBox(e, dt); } else if (d.noclip) { e.x += e.vx * dt; e.y += e.vy * dt; } else {

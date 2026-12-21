@@ -67,6 +67,7 @@ function breakBlock(tx, ty, noDrop) {
   if (b.chest) { const k = tx + ',' + ty, c = w.chests[k]; if (c) { c.forEach(s => { if (s) dropItem(tx + 0.5, ty + 0.5, s.id, s.n); }); delete w.chests[k]; } if (G.openChest === k) G.ui.closeAll(); }
   if (typeof Effects !== 'undefined') Effects.blockBreak(tx, ty, id);
   else burst(tx + 0.5, ty + 0.5, blockColor(id), b.instant ? 4 : 10, 5);
+  if (typeof ModArcana !== 'undefined') ModArcana.onBlockBreak(id);
   let dropId = b.drop !== undefined ? b.drop : id; if (b.nodrop) dropId = 0;
   if (!noDrop && G.mode !== 'creative' && dropId) dropItem(tx + 0.5, ty + 0.5, dropId, 1, rnd(-1.5, 1.5), -3);
   w.set(tx, ty, 0); G.player.stats.blocks++;
@@ -122,6 +123,13 @@ function useRight(tx, ty) {
       if (G.time > 19.5 || G.time < 5) { G.time = 6; toast('Вы выспались. Наступило утро'); } Snd.sfx('place'); return;
     }
     if (b.altar) { useAltar(b.altar, tx, ty); return; }
+    if (b.crucible && typeof ModArcana !== 'undefined') { ModArcana.openCrucible(); return; }
+    if (b.macerator && typeof ModIndustrial !== 'undefined') { ModIndustrial.openMacerator(); return; }
+    if (b.generator && typeof ModIndustrial !== 'undefined') { ModIndustrial.openGeneratorInfo(); return; }
+  }
+  if (it && it.summon === 'pirates' && typeof ModPirates !== 'undefined') {
+    if (ModPirates.startInvasion() && G.mode !== 'creative') { s.n--; if (s.n <= 0) p.inv[p.sel] = null; G.uiDirty = true; }
+    return;
   }
   if (it && it.type === 'armor') { equipFromSlot(p.sel); return; }
   if (it && (it.type === 'block' || it.type === 'wall')) { if (usePlace(tx, ty)) { } }
@@ -147,6 +155,9 @@ function tryUseItem(dt) {
   if (it && it.type === 'consume') {
     if (p.atkCd <= 0) { p.atkCd = 0.6; if (it.heal && p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + it.heal); floatText(p.x, p.y, '+' + it.heal, '#6f6'); } else if (it.mana && p.mana < p.maxMana) { p.mana = Math.min(p.maxMana, p.mana + it.mana); floatText(p.x, p.y, '+' + it.mana, '#6af'); } else return; Snd.sfx('pickup'); if (G.mode !== 'creative') { s.n--; if (s.n <= 0) p.inv[p.sel] = null; G.uiDirty = true; } }
     return;
+  }
+  if (it && it.type === 'wand' && typeof ModArcana !== 'undefined') {
+    ModArcana.useWand(it); return;
   }
   if (it && it.type === 'bow') {
     if (p.atkCd > 0) return;

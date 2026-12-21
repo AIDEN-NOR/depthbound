@@ -184,6 +184,7 @@ function renderGame(ctx, W, H, Z) {
   G.hazards.forEach(h => drawHazard(ctx, h));
   G.parts.forEach(q => { ctx.globalAlpha = clamp(q.life / q.max, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(q.x * 16, q.y * 16, q.size, q.size); }); ctx.globalAlpha = 1;
   if (typeof Effects !== 'undefined') Effects.drawWorld(ctx);
+  if (typeof ModArcana !== 'undefined') ModArcana.draw(ctx);
   // боссовые лучи
   const bo = G.boss; if (bo && bo.type === 'heart' && bo.state === 'beam') { const angs = bo.beams || []; angs.forEach(a => { ctx.save(); ctx.translate(bo.x * 16, bo.y * 16); ctx.rotate(a); if (!bo.fired) { ctx.fillStyle = `rgba(255,80,120,${0.3 + 0.3 * Math.sin(Render.time * 30)})`; ctx.fillRect(0, -1, 640, 2); } else { ctx.fillStyle = 'rgba(200,120,255,0.55)'; ctx.fillRect(0, -10, 640, 20); ctx.fillStyle = '#fff'; ctx.fillRect(0, -3, 640, 6); } ctx.restore(); }); }
   // освещение

@@ -143,7 +143,8 @@ const UI = {
     const w = G.world, hh = Math.floor(G.time), mm = Math.floor((G.time - hh) * 60), dep = Math.floor(p.y + p.h - 78);
     const bm = w.biomeAt(Math.floor(p.x), Math.floor(p.y));
     const zone = dep < 5 ? 'Поверхность' : dep < 55 ? 'Пещеры' : dep < 120 ? 'Глубины' : 'Бездна';
-    $('info').innerHTML = `<b>${BIOME_NAMES[bm] || bm}</b> • ${zone}<br>${dep < 0 ? 'Высота: ' + (-dep) : 'Глубина: ' + dep} м • 🪙 ${p.coins || 0}<br>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${G.isNight ? '(ночь)' : '(день)'}${G.weather.rain > 0.2 ? ' • Дождь' : ''}<br>${DIFFS[G.mode]}${Settings.v.fps ? ' • FPS: ' + G.fps : ''}`;
+    const modHud = (typeof ModPirates !== 'undefined' ? ModPirates.hudText() : '') + (typeof ModIndustrial !== 'undefined' ? ModIndustrial.hudText() : '');
+    $('info').innerHTML = `<b>${BIOME_NAMES[bm] || bm}</b> • ${zone}<br>${dep < 0 ? 'Высота: ' + (-dep) : 'Глубина: ' + dep} м • 🪙 ${p.coins || 0}<br>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${G.isNight ? '(ночь)' : '(день)'}${G.weather.rain > 0.2 ? ' • Дождь' : ''}<br>${DIFFS[G.mode]}${Settings.v.fps ? ' • FPS: ' + G.fps : ''}${modHud}`;
     const bb = $('bossbar'); if (G.boss && !G.boss.dead) { bb.classList.remove('hidden'); $('bossname').textContent = G.boss.def.n; $('bossFill').style.width = clamp(G.boss.hp / G.boss.maxhp * 100, 0, 100) + '%'; } else bb.classList.add('hidden');
     const bn = $('banner'); if (G.bossBanner && G.bossBanner.t > 0) { G.bossBanner.t -= dt; bn.innerHTML = G.bossBanner.txt + (G.bossBanner.sub ? `<small>${G.bossBanner.sub}</small>` : ''); bn.classList.add('on'); } else bn.classList.remove('on');
     // миникарта
@@ -205,6 +206,10 @@ const UI = {
       <div class="row">Дождь и снег <input type="checkbox" id="stWeather" ${s.weather ? 'checked' : ''}></div>
       <div class="row">Масштаб графики <select id="stZoom"><option value="0">Авто</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option></select></div>
       <div class="row">Полноэкранный режим (F) ${this.btn('Переключить', 'fs', 'style="width:auto"')}</div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid #3a2f80"><b style="color:#ffd36a">Подключаемые моды</b></div>
+      <div class="row">Мод Arcana (магия Thaumcraft) <input type="checkbox" id="stModArcana" ${s.modArcana !== false ? 'checked' : ''}></div>
+      <div class="row">Мод Pirates (пиратское вторжение) <input type="checkbox" id="stModPirates" ${s.modPirates !== false ? 'checked' : ''}></div>
+      <div class="row">Мод Industrial (EU, дробитель, джетпак) <input type="checkbox" id="stModIndustrial" ${s.modIndustrial !== false ? 'checked' : ''}></div>
       <div style="margin-top:10px">${this.btn('Назад', 'back')}</div></div>`, 'dim');
     $('stZoom').value = s.zoom;
   },

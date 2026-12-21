@@ -43,7 +43,7 @@ function startGame(world, player, meta, data) {
   Object.assign(G, { world, player, meta, mode: meta.mode, enemies: [], projs: [], parts: [], hazards: [], texts: [], drops: [], boss: null, gameOver: false, paused: false, shake: 0, spawnT: 4, bossBanner: null, openChest: null });
   G.flags = (data && data.flags) || {}; G.time = (data && data.time) || 8; G.explored = (data && data.explored) || null; G.sessionStart = Date.now();
   G.weather = { rain: 0, target: 0, timer: rnd(60, 140) };
-  initMap(); if (typeof Expansion !== 'undefined') Expansion.reset(); UI.inv = UI.craft = UI.map = false; UI.chest = null; UI.held = null; UI.updateHeld(); UI.hideScreen(); UI.refreshPanels();
+  initMap(); if (typeof Expansion !== 'undefined') Expansion.reset(); if (typeof ModPirates !== 'undefined') ModPirates.reset(); UI.inv = UI.craft = UI.map = false; UI.chest = null; UI.held = null; UI.updateHeld(); UI.hideScreen(); UI.refreshPanels();
   G.state = 'play'; G.cam.x = player.x - 20; G.cam.y = player.y - 11; deadShown = false; $('hud').classList.remove('hidden'); UI.hbBuilt = false; G.uiDirty = true;
   MenuScene.look = player.look; saveT = 30;
 }
@@ -117,6 +117,9 @@ function setupInput() {
   document.addEventListener('input', e => {
     const id = e.target.id; if (id === 'stMusic') { Settings.v.music = e.target.value / 100; Snd.setVol('music', Settings.v.music); Settings.save(); } else if (id === 'stSfx') { Settings.v.sfx = e.target.value / 100; Snd.setVol('sfx', Settings.v.sfx); Settings.save(); }
     else if (id === 'stFps') { Settings.v.fps = e.target.checked; Settings.save(); } else if (id === 'stWeather') { Settings.v.weather = e.target.checked; Settings.save(); }
+    else if (id === 'stModArcana') { Settings.v.modArcana = e.target.checked; Settings.save(); }
+    else if (id === 'stModPirates') { Settings.v.modPirates = e.target.checked; Settings.save(); }
+    else if (id === 'stModIndustrial') { Settings.v.modIndustrial = e.target.checked; Settings.save(); }
     else if (id === 'chName' && UI.charState) UI.charState.name = e.target.value;
   });
   document.addEventListener('change', e => {
@@ -137,6 +140,8 @@ async function onClick(e) {
   const t = e.target; Snd.init();
   const rec = t.closest && t.closest('.rec'); if (rec) { UI.recSel = +rec.dataset.rec; UI.refreshPanels(); Snd.sfx('click'); return; }
   const buy = t.closest && t.closest('[data-buy]'); if (buy && typeof Expansion !== 'undefined') { Expansion.buy(+buy.dataset.buy); return; }
+  const arc = t.closest && t.closest('[data-arcana]'); if (arc && typeof ModArcana !== 'undefined') { ModArcana.craftAlchemy(+arc.dataset.arcana); return; }
+  const mac = t.closest && t.closest('[data-macerate]'); if (mac && typeof ModIndustrial !== 'undefined') { ModIndustrial.macerate(+mac.dataset.macerate); return; }
   const tab = t.closest && t.closest('[data-filter]'); if (tab) { UI.filter = tab.dataset.filter; UI.refreshPanels(); return; }
   const sw = t.closest && t.closest('[data-sw]'); if (sw && UI.charState) { UI.charState.look[sw.dataset.sw] = COLS[sw.dataset.sw][+sw.dataset.v]; UI.rebuildSwatches(); return; }
   const st = t.closest && t.closest('[data-style]'); if (st && UI.charState) { UI.charState.look.style = +st.dataset.style; UI.rebuildSwatches(); return; }
@@ -180,6 +185,9 @@ function updateGame(dt) {
   for (let i = 0; i < n; i++) { updatePlayer(sdt); updateEnemies(sdt); updateProjs(sdt); updateDrops(sdt); }
   if (typeof Effects !== 'undefined') Effects.update(dt);
   if (typeof Expansion !== 'undefined') { Expansion.updateHook(dt); Expansion.updateBombs(dt); Expansion.updateOxygen(dt); Expansion.updateMerchant(dt); }
+  if (typeof ModArcana !== 'undefined') ModArcana.update(dt);
+  if (typeof ModPirates !== 'undefined') ModPirates.update(dt);
+  if (typeof ModIndustrial !== 'undefined') ModIndustrial.update(dt);
   if (G.state !== 'play') return;
   G.time = (G.time + dt * 24 / DAYLEN) % 24; G.daylight = dayLight(G.time); G.isNight = G.time >= 19.5 || G.time < 5;
   if (!p.dead) spawnTick(dt);

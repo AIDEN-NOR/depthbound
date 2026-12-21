@@ -24,7 +24,8 @@ const Expansion = {
     { id: 200, n: 1, price: 90 },
     { id: 201, n: 1, price: 120 },
     { id: 202, n: 1, price: 110 },
-    { id: 203, n: 1, price: 140 }
+    { id: 203, n: 1, price: 140 },
+    { id: 212, n: 1, price: 80 }
   ],
 
   reset() {
