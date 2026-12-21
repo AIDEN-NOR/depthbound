@@ -172,6 +172,7 @@ function updateGame(dt) {
   const p = G.player, w = G.world;
   const n = Math.max(1, Math.ceil(dt / 0.02)), sdt = dt / n;
   for (let i = 0; i < n; i++) { updatePlayer(sdt); updateEnemies(sdt); updateProjs(sdt); updateDrops(sdt); }
+  if (typeof Effects !== 'undefined') Effects.update(dt);
   if (G.state !== 'play') return;
   G.time = (G.time + dt * 24 / DAYLEN) % 24; G.daylight = dayLight(G.time); G.isNight = G.time >= 19.5 || G.time < 5;
   if (!p.dead) spawnTick(dt);
@@ -213,7 +214,10 @@ function frame(ts) {
   hudT += dt; if (hudT > 0.05) { UI.updateHUD(hudT); hudT = 0; }
 }
 function boot() {
-  cvs = $('game'); ctx = cvs.getContext('2d', { alpha: false }); Settings.load(); initSprites(); initRender(); Render.logoURL = makeLogo().toDataURL(); MenuScene.look = Chars.current().look;
+  cvs = $('game'); ctx = cvs.getContext('2d', { alpha: false }); Settings.load(); initSprites(); initRender();
+  if (typeof Lighting !== 'undefined') Lighting.init();
+  if (typeof Effects !== 'undefined') Effects.init();
+  Render.logoURL = makeLogo().toDataURL(); MenuScene.look = Chars.current().look;
   setupInput(); resize(); show('main'); requestAnimationFrame(frame);
   DB.open().catch(() => toast('IndexedDB недоступен — сохранения не будут работать'));
   window.addEventListener('error', e => console.error('Ошибка игры:', e.message));

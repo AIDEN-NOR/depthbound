@@ -64,7 +64,8 @@ function reachOK(tx, ty, r) { const p = G.player; return Math.hypot(tx + 0.5 - p
 function breakBlock(tx, ty, noDrop) {
   const w = G.world, id = w.get(tx, ty), b = BLOCKS[id]; if (!b || id === 0) return;
   if (b.chest) { const k = tx + ',' + ty, c = w.chests[k]; if (c) { c.forEach(s => { if (s) dropItem(tx + 0.5, ty + 0.5, s.id, s.n); }); delete w.chests[k]; } if (G.openChest === k) G.ui.closeAll(); }
-  burst(tx + 0.5, ty + 0.5, blockColor(id), b.instant ? 4 : 10, 5);
+  if (typeof Effects !== 'undefined') Effects.blockBreak(tx, ty, id);
+  else burst(tx + 0.5, ty + 0.5, blockColor(id), b.instant ? 4 : 10, 5);
   let dropId = b.drop !== undefined ? b.drop : id; if (b.nodrop) dropId = 0;
   if (!noDrop && G.mode !== 'creative' && dropId) dropItem(tx + 0.5, ty + 0.5, dropId, 1, rnd(-1.5, 1.5), -3);
   w.set(tx, ty, 0); G.player.stats.blocks++;
@@ -173,7 +174,7 @@ function mineTile(tx, ty, power, tier, dt) {
   if (!wallMode && b.chest) { const c = w.chests[tx + ',' + ty]; if (c && c.some(x => x)) { if (!p.warnT || p.warnT <= 0) { toast('Сначала опустошите сундук'); p.warnT = 1.2; } return; } }
   if (b.t > tier && G.mode !== 'creative') { if (!p.warnT || p.warnT <= 0) { toast('Нужна кирка получше (уровень ' + b.t + ')'); p.warnT = 1.5; } return; }
   p.useT = 0.2; p.useKind = 'mine'; p.useDur = 0.2; p.mineT = (p.mineT || 0) + dt;
-  p.mineProg += dt * power; if (p.mineT > 0.17) { p.mineT = 0; Snd.sfx('mine'); burst(tx + 0.5, ty + 0.5, wallMode ? '#555' : blockColor(id), 2, 3); }
+  p.mineProg += dt * power; if (p.mineT > 0.17) { p.mineT = 0; Snd.sfx('mine'); if (typeof Effects !== 'undefined') Effects.mineSparks(tx, ty, id, wallMode); else burst(tx + 0.5, ty + 0.5, wallMode ? '#555' : blockColor(id), 2, 3); }
   const need = G.mode === 'creative' ? 0 : Math.max(0.06, b.h);
   if (p.mineProg >= need) {
     p.mineProg = 0; p.mineKey = '';

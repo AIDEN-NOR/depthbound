@@ -108,6 +108,7 @@ function computeLight(w, x0, y0, vw, vh, D, outCtx) {
     }
   }
   // добавим эмиттеры-сущности
+  if (typeof Lighting !== 'undefined') Lighting.injectDynamicLights(L, LW, LH, rx, ry, G.player);
   const sol = (i, j) => { const wx = rx + i, wy = ry + j; if (wx < 0 || wx >= w.w || wy < 0 || wy >= w.h) return 0; const f = w.fg[wy * w.w + wx]; return SOLID[f] && f !== B.GLASS ? 1 : 0; };
   for (let pass = 0; pass < 2; pass++) {
     for (let j = 1; j < LH - 1; j++) for (let i = 1; i < LW - 1; i++) { const k = j * LW + i, d = sol(i, j) ? 0.76 : 0.915; let v = L[k - 1] * d; const u = L[k - LW] * d; if (u > v) v = u; if (v > L[k]) L[k] = v; }
@@ -141,6 +142,7 @@ function renderGame(ctx, W, H, Z) {
   const rain = G.weather.rain, D = G.daylight;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   drawSky(ctx, W, H, G.time, camU / 16, camV / 16, Z, tb, rain);
+  if (typeof Lighting !== 'undefined') Lighting.drawUndergroundParallax(ctx, W, H, camU, camV, Z, p, w);
   ctx.setTransform(Z, 0, 0, Z, -camU * Z, -camV * Z); ctx.imageSmoothingEnabled = false;
   const x0 = Math.floor(camU / 16) - 1, y0 = Math.floor(camV / 16) - 1, x1 = x0 + Math.ceil(W / (16 * Z)) + 3, y1 = y0 + Math.ceil(H / (16 * Z)) + 3;
   const em = [], fr = Math.floor(Render.time * 8) & 3, tex = Sprites.tex, wt = Sprites.wall, tnow = Render.time;
@@ -177,6 +179,7 @@ function renderGame(ctx, W, H, Z) {
   G.projs.forEach(q => { const c = q.col || '#fff'; const g2 = ctx; g2.fillStyle = c; g2.fillRect(q.x * 16 - q.r * 8, q.y * 16 - q.r * 8, q.r * 16, q.r * 16); g2.fillStyle = '#fff'; g2.fillRect(q.x * 16 - 1, q.y * 16 - 1, 2, 2); em.push({ x: q.x - 0.5, y: q.y - 0.5, c: hexRGB(c), r: 2.2, a: 0.6 }); });
   G.hazards.forEach(h => drawHazard(ctx, h));
   G.parts.forEach(q => { ctx.globalAlpha = clamp(q.life / q.max, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(q.x * 16, q.y * 16, q.size, q.size); }); ctx.globalAlpha = 1;
+  if (typeof Effects !== 'undefined') Effects.drawWorld(ctx);
   // боссовые лучи
   const bo = G.boss; if (bo && bo.type === 'heart' && bo.state === 'beam') { const angs = bo.beams || []; angs.forEach(a => { ctx.save(); ctx.translate(bo.x * 16, bo.y * 16); ctx.rotate(a); if (!bo.fired) { ctx.fillStyle = `rgba(255,80,120,${0.3 + 0.3 * Math.sin(Render.time * 30)})`; ctx.fillRect(0, -1, 640, 2); } else { ctx.fillStyle = 'rgba(200,120,255,0.55)'; ctx.fillRect(0, -10, 640, 20); ctx.fillStyle = '#fff'; ctx.fillRect(0, -3, 640, 6); } ctx.restore(); }); }
   // освещение
@@ -186,6 +189,10 @@ function renderGame(ctx, W, H, Z) {
   const vx0 = Math.floor(camU / 16), vy0 = Math.floor(camV / 16), vw = Math.ceil(W / (16 * Z)) + 1, vh = Math.ceil(H / (16 * Z)) + 1;
   renderLight(ctx, w, vx0, vy0, vw, vh, D * (1 - rain * 0.3), G.dcol.map(Math.round));
   // свечение
+  if (typeof Lighting !== 'undefined') {
+    const pl = Lighting.getPlayerLight(p);
+    if (pl) em.push({ x: p.x - 0.5, y: p.y + 0.1, c: pl.c, r: pl.r, a: pl.a });
+  }
   ctx.globalCompositeOperation = 'lighter';
   em.forEach(e => { const gl = glowSprite(e.c[0], e.c[1], e.c[2]); const r = e.r * 16; ctx.globalAlpha = e.a; ctx.drawImage(gl, (e.x + 0.5) * 16 - r, (e.y + 0.5) * 16 - r, r * 2, r * 2); });
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -198,7 +205,9 @@ function renderGame(ctx, W, H, Z) {
   G.enemies.forEach(e => { if (e.def.boss || e.hp >= e.maxhp) return; const bw = 14, bx = e.x * 16 - bw / 2, by = e.y * 16 - 5; ctx.fillStyle = '#300'; ctx.fillRect(bx, by, bw, 2); ctx.fillStyle = '#e33'; ctx.fillRect(bx, by, bw * clamp(e.hp / e.maxhp, 0, 1), 2); });
   // погода (экранное пространство)
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (typeof Effects !== 'undefined') Effects.drawAmbient(ctx, W, H, Z, p, w);
   drawWeather(ctx, W, H, Z, tb, camU, camV);
+  if (typeof Lighting !== 'undefined') Lighting.drawAtmosphereOverlay(ctx, W, H, p, w);
 }
 function hexRGB(c) { if (c[0] === '#') { if (c.length === 4) return [parseInt(c[1] + c[1], 16), parseInt(c[2] + c[2], 16), parseInt(c[3] + c[3], 16)]; return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; } return [255, 255, 255]; }
 function drawPlayer(ctx, p) {

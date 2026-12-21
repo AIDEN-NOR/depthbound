@@ -132,7 +132,8 @@ const UI = {
     const need = Math.floor(40 * Math.pow(p.level, 1.3)); $('xpFill').style.width = (p.xp / need * 100) + '%'; $('lvlTxt').textContent = 'Ур. ' + p.level;
     const w = G.world, hh = Math.floor(G.time), mm = Math.floor((G.time - hh) * 60), dep = Math.floor(p.y + p.h - 78);
     const bm = w.biomeAt(Math.floor(p.x), Math.floor(p.y));
-    $('info').innerHTML = `${BIOME_NAMES[bm] || bm}<br>${dep < 0 ? 'Высота: ' + (-dep) : 'Глубина: ' + dep} м<br>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${G.isNight ? '🌙' : '☀'}${G.weather.rain > 0.2 ? '  Дождь' : ''}<br>${DIFFS[G.mode]}${Settings.v.fps ? '<br>FPS: ' + G.fps : ''}`.replace('🌙', '(ночь)').replace('☀', '(день)');
+    const zone = dep < 5 ? 'Поверхность' : dep < 55 ? 'Пещеры' : dep < 120 ? 'Глубины' : 'Бездна';
+    $('info').innerHTML = `<b>${BIOME_NAMES[bm] || bm}</b> • ${zone}<br>${dep < 0 ? 'Высота: ' + (-dep) : 'Глубина: ' + dep} м<br>${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${G.isNight ? '(ночь)' : '(день)'}${G.weather.rain > 0.2 ? ' • Дождь' : ''}<br>${DIFFS[G.mode]}${Settings.v.fps ? ' • FPS: ' + G.fps : ''}`;
     const bb = $('bossbar'); if (G.boss && !G.boss.dead) { bb.classList.remove('hidden'); $('bossname').textContent = G.boss.def.n; $('bossFill').style.width = clamp(G.boss.hp / G.boss.maxhp * 100, 0, 100) + '%'; } else bb.classList.add('hidden');
     const bn = $('banner'); if (G.bossBanner && G.bossBanner.t > 0) { G.bossBanner.t -= dt; bn.innerHTML = G.bossBanner.txt + (G.bossBanner.sub ? `<small>${G.bossBanner.sub}</small>` : ''); bn.classList.add('on'); } else bn.classList.remove('on');
     // миникарта

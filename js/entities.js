@@ -107,7 +107,9 @@ function hurtEnemy(e, dmg, kx, ky) {
   if (e.dead || e.spawnT > 0) return;
   dmg = Math.max(1, Math.round(dmg)); e.hp -= dmg; e.flash = 0.14; floatText(e.x, e.y - 0.3, String(dmg), '#fff');
   if (!e.def.boss) { e.vx += kx || 0; if (e.def.fly) e.vy += ky || 0; else if (e.onGround) e.vy = Math.min(e.vy, ky || -3); } else { e.vx += (kx || 0) * 0.05; }
-  Snd.sfx('hit'); burst(e.x, e.y + e.h / 2, e.def.boss ? '#9fe' : '#c33', 4, 4);
+  Snd.sfx('hit');
+  if (typeof Effects !== 'undefined') Effects.hitFlash(e.x, e.y + e.h / 2, e.def.boss ? '#9fe' : '#ff6b6b', !!e.def.boss);
+  else burst(e.x, e.y + e.h / 2, e.def.boss ? '#9fe' : '#c33', 4, 4);
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e) {

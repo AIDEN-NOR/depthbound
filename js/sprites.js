@@ -31,9 +31,15 @@ function drawBlockTex(id, v) {
   const bl = BLOCKS[id];
   if (base && !bl.custom) {
     px(g, 0, 0, 16, 16, css(base));
-    speckle(g, rng, base, 40, 40);
-    if (id === 3 || ORE[id] || id === 34) { for (let i = 0; i < 6; i++) px(g, rng() * 14 | 0, rng() * 14 | 0, 2, 1, css(base, -22)); }
+    speckle(g, rng, base, 48, 44);
+    if (id === 3 || ORE[id] || id === 34) {
+      for (let i = 0; i < 7; i++) px(g, rng() * 14 | 0, rng() * 14 | 0, 2, 1, css(base, -24));
+      for (let i = 0; i < 4; i++) px(g, rng() * 14 | 0, rng() * 14 | 0, 2, 1, css(base, 18));
+    }
     if (ORE[id]) oreBlob(g, rng, ORE[id], base, id === 14 || id === 15 ? 5 : 4, id === 8 || id === 9);
+    // Тонкая фаска для объёма и глубины тайлов
+    px(g, 0, 0, 16, 1, 'rgba(255,255,255,0.09)');
+    px(g, 0, 15, 16, 1, 'rgba(0,0,0,0.16)');
   }
   switch (id) {
     case 2: px(g, 0, 0, 16, 4, css([70, 170, 60])); speckle(g, rng, [70, 170, 60], 20, 50, 16, 4);
